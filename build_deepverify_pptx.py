@@ -49,14 +49,14 @@ def generate_light_architecture(out_path: Path) -> None:
     ax.axis("off")
 
     boxes = [
-        (0.35, 1.05, 2.4, 2.85, "#FFFFFF", "#2563EB", "1. In-Call Mobile Overlay",
-         "• Floats Over Live Phone Call\n• Elder Mode + Voice Prompts\n• Basic-Phone Missed-Call IVR\n• Red-Flag Tap Checklist\n• 1-Tap Panic Button"),
-        (3.3, 1.05, 2.55, 2.85, "#FFFFFF", "#059669", "2. On-Device 2-Way TOTP",
-         "• Offline HMAC-SHA256\n• Elder Speaks Random Word\n• Caller App Computes Reply\n• 30s Expiry (No Replay)\n• Works With Zero Internet"),
-        (6.4, 1.05, 2.45, 2.85, "#FFFFFF", "#7C3AED", "3. Family Ping & UPI Guard",
-         "• 'Where is Arjun?' Mid-Call\n• Live Safety Status Clues\n• UPI New/Scam ID Warning\n• Surprise Consent Drills\n• Adaptive Training"),
+        (0.35, 1.05, 2.4, 2.85, "#FFFFFF", "#2563EB", "1. Mobile / Web App",
+         "• Standard & Elder Mode\n• High-Contrast Large UI\n• Tamil / Hindi / EN Prompts\n• 1-Tap Panic Button\n• Scam Rehearsal Trainer"),
+        (3.3, 1.05, 2.55, 2.85, "#FFFFFF", "#059669", "2. Local TOTP Engine",
+         "• Offline HMAC-SHA256\n• 30s Rotating Window\n• Shared Family Secret\n• Word-Pair + 6-Digit PIN\n• +/- 1 Window Drift Check"),
+        (6.4, 1.05, 2.45, 2.85, "#FFFFFF", "#7C3AED", "3. Verification API",
+         "• GET /api/challenges\n• POST /api/verify\n• GET /api/rehearsal\n• POST /api/panic\n• Sub-10ms Local Response"),
         (9.4, 1.05, 2.25, 2.85, "#FFFFFF", "#E11D48", "4. Trusted Circle Alert",
-         "• Missed-Call -> Alerts All\n• Instant Guardian Call + SMS\n• Lock UPI / Transfers\n• Audit Trail Logging\n• Zero AI Audio Fragility"),
+         "• Instant SMS + Push\n• Lock UPI / Transfers\n• Alert Family Guardians\n• Audit Trail Logging\n• Zero AI Audio Fragility"),
     ]
 
     for x, y, w, h, fc, ec, title, body in boxes:
@@ -239,9 +239,9 @@ def build_pptx() -> None:
     add_header(s2, "Project Introduction & Overview", "Human-centric cryptographic defense against AI voice-cloning & emergency scams", 2, total)
 
     add_card(s2, 0.65, 1.4, 5.85, 2.6, "What is DeepVerify?", [
-        "An in-call mobile overlay & telecom bridge (not a website) that runs during a live call between two family members.",
-        "Elder reads a random word; caller's app turns it into a 30s HMAC-SHA256 reply—stolen phrases cannot be reused.",
-        "Includes Missed-Call Panic for basic phones, 'Where is Arjun?' mid-call ping, UPI Guard, and Surprise Drills.",
+        "A mobile-first cybersecurity app that defeats AI voice-clone and deepfake impersonation calls.",
+        "Replaces fragile cloud audio classifiers with offline 30s Rotating Challenge phrases (HMAC-SHA256).",
+        "Pairs cryptographic verification with Scam Rehearsal training and a 1-Tap Panic Alert.",
     ], BLUE)
 
     add_card(s2, 6.8, 1.4, 5.85, 2.6, "Core Innovations", [
@@ -404,17 +404,17 @@ def build_pptx() -> None:
     # Slide 9: Output Screenshots & Live Results
     s9 = prs.slides.add_slide(blank)
     set_bg(s9)
-    add_header(s9, "Output Screenshots & Mobile In-Call Simulator", "Presentation & Documentation (10%): Interactive mobile in-call overlay prototype", 9, total)
+    add_header(s9, "Output Screenshots & Live App Results", "Presentation & Documentation (10%): Real screenshots from running DeepVerify app", 9, total)
 
-    s9.shapes.add_picture(str(ASSETS / "deepverify_main.png"), Inches(1.85), Inches(1.35), height=Inches(4.25))
-    s9.shapes.add_picture(str(ASSETS / "deepverify_elder.png"), Inches(7.75), Inches(1.35), height=Inches(4.25))
+    s9.shapes.add_picture(str(ASSETS / "deepverify_main.png"), Inches(0.65), Inches(1.4), width=Inches(5.9))
+    s9.shapes.add_picture(str(ASSETS / "deepverify_elder.png"), Inches(6.78), Inches(1.4), width=Inches(5.9))
 
-    add_card(s9, 0.65, 5.75, 5.9, 1.15, "In-Call Overlay Mode (Left)", [
-        "Floats over live call with Two-Way Challenge, 'Where is Arjun?' Ping, and Missed-Call Panic.",
+    add_card(s9, 0.65, 5.58, 5.9, 1.25, "Standard Mode (Left)", [
+        "Displays live 30s TOTP codes, Caller Verifier, and Scam Rehearsal Trainer.",
     ], BLUE)
 
-    add_card(s9, 6.78, 5.75, 5.9, 1.15, "Elder Mode: ON (Right)", [
-        "Oversized 1-Tap Panic Button, Tamil/Hindi/EN voice prompts, and high-contrast codes.",
+    add_card(s9, 6.78, 5.58, 5.9, 1.25, "Elder Mode: ON (Right)", [
+        "Enlarged challenge phrases, high-contrast cards, and oversized 1-Tap Panic Button.",
     ], ROSE)
 
     # Slide 10: Skills Acquired & Learning Outcomes
