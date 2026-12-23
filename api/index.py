@@ -16,13 +16,18 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from deepverify_engine import (  # noqa: E402
+    ELDER_RANDOM_WORDS,
+    RED_FLAG_CATALOG,
     REHEARSAL_SCENARIOS,
     TRUSTED_CIRCLE,
+    evaluate_red_flags,
+    evaluate_upi_id,
     generate_rotating_challenge,
     verify_rotating_challenge,
 )
 
 ALERT_LOG: list[dict[str, Any]] = []
+DRILL_STATS: dict[str, Any] = {"completed": 2, "passed": 2, "next_level": "Level 3 (Advanced)"}
 
 
 class handler(BaseHTTPRequestHandler):  # noqa: N801
@@ -45,28 +50,37 @@ class handler(BaseHTTPRequestHandler):  # noqa: N801
         return parsed.path
 
     def do_GET(self) -> None:  # noqa: N802
+        parsed = urlparse(self.path)
         path = self._resolve_route()
+        query = parse_qs(parsed.query)
 
         if path == "/api/health":
             self._send_json({"status": "ok", "service": "DeepVerify", "runtime": "vercel"})
             return
 
         if path == "/api/challenges":
+            elder_word = query.get("word", [""])[0]
             contacts = []
             for member in TRUSTED_CIRCLE:
-                ch = generate_rotating_challenge(member["secret"])
+                ch = generate_rotating_challenge(member["secret"], elder_word=elder_word)
                 contacts.append({
                     "id": member["id"],
                     "name": member["name"],
                     "relation": member["relation"],
                     "phone": member["phone"],
+                    "status": member["status"],
                     **ch,
                 })
-            self._send_json({"contacts": contacts, "alerts": ALERT_LOG[-5:]})
+            self._send_json({
+                "contacts": contacts,
+                "elder_words": ELDER_RANDOM_WORDS,
+                "red_flags": RED_FLAG_CATALOG,
+                "alerts": ALERT_LOG[-5:],
+            })
             return
 
         if path == "/api/rehearsal":
-            self._send_json({"scenarios": REHEARSAL_SCENARIOS})
+            self._send_json({"scenarios": REHEARSAL_SCENARIOS, "drill_stats": DRILL_STATS})
             return
 
         self._send_json({"error": "Endpoint not found", "path": path}, HTTPStatus.NOT_FOUND)
@@ -81,21 +95,67 @@ class handler(BaseHTTPRequestHandler):  # noqa: N801
             return
 
         if path == "/api/verify":
-            contact_id = payload.get("contact_id")
-            candidate = str(payload.get("candidate", ""))
-            member = next((m for m in TRUSTED_CIRCLE if m["id"] == contact_id), None)
+            member = next((m for m in TRUSTED_CIRCLE if m["id"] == payload.get("contact_id")), None)
             if not member:
                 self._send_json({"error": "Unknown contact"}, HTTPStatus.NOT_FOUND)
                 return
-            self._send_json(verify_rotating_challenge(member["secret"], candidate))
+            result = verify_rotating_challenge(
+                member["secret"],
+                str(payload.get("candidate", "")),
+                elder_word=str(payload.get("elder_word", "")),
+            )
+            self._send_json(result)
             return
 
-        if path == "/api/panic":
+        if path == "/api/ping-member":
+            member = next((m for m in TRUSTED_CIRCLE if m["id"] == payload.get("contact_id")), None)
+            if not member:
+                self._send_json({"error": "Unknown contact"}, HTTPStatus.NOT_FOUND)
+                return
+            self._send_json({
+                "member": member["name"],
+                "status": member["status"],
+                "reply": member["ping_response"],
+                "timestamp": time.strftime("%H:%M:%S"),
+            })
+            return
+
+        if path == "/api/status":
+            member = next((m for m in TRUSTED_CIRCLE if m["id"] == payload.get("contact_id")), None)
+            if not member:
+                self._send_json({"error": "Unknown contact"}, HTTPStatus.NOT_FOUND)
+                return
+            member["status"] = str(payload.get("status", member["status"]))
+            self._send_json({"updated": True, "member": member["name"], "status": member["status"]})
+            return
+
+        if path == "/api/check-upi":
+            self._send_json(evaluate_upi_id(str(payload.get("upi_id", ""))))
+            return
+
+        if path == "/api/red-flags":
+            flags = payload.get("flags", [])
+            self._send_json(evaluate_red_flags(flags if isinstance(flags, list) else []))
+            return
+
+        if path == "/api/drill":
+            outcome = payload.get("outcome", "passed")
+            DRILL_STATS["completed"] += 1
+            if outcome == "passed":
+                DRILL_STATS["passed"] += 1
+                DRILL_STATS["next_level"] = "Level 3 (Advanced)"
+            else:
+                DRILL_STATS["next_level"] = "Level 1 (Refresher)"
+            self._send_json({"recorded": True, "drill_stats": DRILL_STATS})
+            return
+
+        if path in ("/api/panic", "/api/missed-call-panic"):
+            channel = "Missed-Call Bridge (Basic Phone)" if path.endswith("missed-call-panic") else "1-Tap App Panic"
             alert = {
                 "timestamp": time.strftime("%H:%M:%S"),
                 "severity": "CRITICAL",
-                "message": "1-Tap Panic Alert dispatched to Trusted Circle (Gurucharan V, Dhruv Joshi R, Gokul Karthik S).",
-                "status": "SMS + Push + Call-Lock Active",
+                "message": f"{channel}: All guardians alerted (Arjun/Gurucharan, Dhruv, Gokul).",
+                "status": "Guardian Call + SMS + UPI Lock",
             }
             ALERT_LOG.append(alert)
             self._send_json({"dispatched": True, "alert": alert})

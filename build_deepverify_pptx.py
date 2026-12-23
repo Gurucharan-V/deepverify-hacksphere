@@ -303,24 +303,24 @@ def build_pptx() -> None:
     set_bg(s4)
     add_header(s4, "Project Objectives & Human-Process Shift", "Innovation & Creativity (25%): Shifting from fragile AI detection to human-proof protocols", 4, total)
 
-    add_card(s4, 0.65, 1.4, 5.85, 2.5, "Objective 1: Offline Rotating Challenges", [
-        "Generate deterministic 30-second word-pair + PIN codes (e.g., VELVET-LANTERN-393) via HMAC-SHA256.",
-        "Eliminate false positives caused by background noise, low-bitrate GSM calls, or accents.",
+    add_card(s4, 0.65, 1.4, 5.85, 2.5, "1. Two-Way 30s Challenge & Family Drills", [
+        "Elder reads a random word (e.g., MANGO); caller's app computes the 30s HMAC reply — stolen phrases cannot be reused.",
+        "Surprise Family Drills (with consent) send safe fake scams and adapt difficulty to the elder's response.",
     ], BLUE)
 
-    add_card(s4, 6.8, 1.4, 5.85, 2.5, "Objective 2: Scam Rehearsal Training", [
-        "Train users on realistic voice-clone and KYC scam scripts before an attack occurs.",
-        "Highlight red flags (urgency, unknown UPI, refusal to speak the rotating phrase).",
+    add_card(s4, 6.8, 1.4, 5.85, 2.5, "2. Missed-Call Panic & 'Where is Arjun?' Ping", [
+        "Missed-Call Panic: Basic-phone elders give one missed call to alert all guardians simultaneously.",
+        "One-Tap 'Where is Arjun?' Check: Pings the real family member mid-call to tap 'I'm safe' or 'It's me'.",
     ], GREEN)
 
-    add_card(s4, 0.65, 4.18, 5.85, 2.5, "Objective 3: Elder-First Accessibility", [
-        "Provide 1-click Elder Mode with oversized tap targets and high-contrast typography.",
-        "Deliver local-language voice/text prompts (English, Tamil, Hindi).",
+    add_card(s4, 0.65, 4.18, 5.85, 2.5, "3. Family Status & Red-Flag Checklist", [
+        "Family Safety Status ('Travelling', 'In an exam', 'At work') gives elders an instant clue, not sole proof.",
+        "Red-Flag Checklist: Elder taps caller tactics ('Urgent', 'Don't tell anyone', 'New number') for clear next steps.",
     ], AMBER)
 
-    add_card(s4, 6.8, 4.18, 5.85, 2.5, "Objective 4: Real-Time Trusted Circle Alert", [
-        "1-Tap Panic Button dispatches immediate alerts to pre-registered family guardians.",
-        "Logs incidents and locks high-risk transfers during suspected impersonation.",
+    add_card(s4, 6.8, 4.18, 5.85, 2.5, "4. UPI ID Warning & Elder-First Design", [
+        "Before paying, UPI ID Warning flags if a UPI ID is new to the family or reported by other users.",
+        "Elder Mode scales tap targets, contrast, and Tamil/Hindi/English guidance for zero-friction defense.",
     ], ROSE)
 
     # Slide 5: Technologies & Tools Used
@@ -369,16 +369,15 @@ def build_pptx() -> None:
     add_header(s7, "Project Implementation", "End-to-end working prototype with automated unit tests", 7, total)
 
     add_card(s7, 0.65, 1.4, 5.85, 5.25, "Backend & Cryptographic Logic", [
-        "deepverify_engine.py: Implements generate_rotating_challenge() and verify_rotating_challenge() using HMAC-SHA256 over 30s time steps.",
-        "Trusted Circle Registry: Pre-configured guardian profiles (Gurucharan V, Dhruv Joshi R, Gokul Karthik S) with isolated per-contact secrets.",
-        "deepverify_server.py: Exposes JSON endpoints for live challenge refresh, caller verification, rehearsal scenarios, and panic alert dispatch.",
-        "tests/test_deepverify.py: Verifies 6-digit PIN & phrase generation, valid match, and fake-code rejection (all tests passing).",
+        "deepverify_engine.py: Two-Way HMAC-SHA256 challenge bound to elder's random word, UPI ID risk checker, and Red-Flag scorer.",
+        "api/index.py & deepverify_server.py: Serverless & local REST endpoints (/api/challenges, /api/verify, /api/ping-member, /api/check-upi, /api/red-flags, /api/drill, /api/missed-call-panic).",
+        "tests/test_deepverify.py: Verifies replay prevention, UPI warning tiers, and red-flag scoring (all 6 tests passing).",
     ], BLUE)
 
     add_card(s7, 6.8, 1.4, 5.85, 5.25, "Frontend & Interactive Flows", [
-        "deepverify_static/index.html: Single-screen clarity with 1-Tap Panic Hero, 30s TOTP cards, Caller Verifier, and Scam Rehearsal Trainer.",
-        "deepverify_static/app.js: Polls rotating codes, validates caller inputs via POST /api/verify, and dispatches POST /api/panic with live toast feedback.",
-        "deepverify_static/styles.css: Dedicated .elder-mode class scales typography, borders, and Panic Button hit area for senior citizens.",
+        "public/ & deepverify_static/: Single-screen clarity with 1-Tap & Missed-Call Panic, Two-Way Challenge, 'Where is Arjun?' Ping, UPI Warning, and Red-Flag Checklist.",
+        "Elder Mode (?elder=1): Enlarges typography, contrast, and Panic Button hit area with English/Tamil/Hindi prompts.",
+        "Deployed live on Vercel (https://hacksphere-kappa.vercel.app) & GitHub (Gurucharan-V/deepverify-hacksphere).",
     ], GREEN)
 
     # Slide 8: User Experience & Design (Elder Mode + 1-Tap Panic Flow)
