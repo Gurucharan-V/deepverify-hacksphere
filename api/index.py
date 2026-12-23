@@ -9,7 +9,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -37,8 +37,15 @@ class handler(BaseHTTPRequestHandler):  # noqa: N801
         self.end_headers()
         self.wfile.write(body)
 
+    def _resolve_route(self) -> str:
+        parsed = urlparse(self.path)
+        route = parse_qs(parsed.query).get("route", [""])[0].strip("/")
+        if route:
+            return f"/api/{route}"
+        return parsed.path
+
     def do_GET(self) -> None:  # noqa: N802
-        path = urlparse(self.path).path
+        path = self._resolve_route()
 
         if path == "/api/health":
             self._send_json({"status": "ok", "service": "DeepVerify", "runtime": "vercel"})
@@ -65,7 +72,7 @@ class handler(BaseHTTPRequestHandler):  # noqa: N801
         self._send_json({"error": "Endpoint not found", "path": path}, HTTPStatus.NOT_FOUND)
 
     def do_POST(self) -> None:  # noqa: N802
-        path = urlparse(self.path).path
+        path = self._resolve_route()
         try:
             length = int(self.headers.get("Content-Length", "0"))
             payload = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
