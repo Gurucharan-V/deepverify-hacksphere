@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>DeepVerify — Offline Voice-Clone &amp; Deepfake Scam Defense</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">DV</div>
+        <div>
+          <h1>DeepVerify</h1>
+          <p class="subtitle">Offline Rotating Challenge &amp; Trusted Circle Defense · Team Atom</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge-offline">Offline TOTP Active</span>
+        <button type="button" class="btn-elder" id="elder-toggle" aria-pressed="false">Elder Mode: OFF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Elder Mode Voice Prompt & 1-Tap Panic Banner -->
+    <section class="panic-hero" aria-label="Emergency Panic Protection">
+      <div class="panic-info">
+        <h2>Suspect a Cloned Voice or Fake Emergency Call?</h2>
+        <p id="voice-prompt-text">Ask the caller for today's Rotating Challenge phrase. If they hesitate or refuse, tap the Panic Button immediately.</p>
+        <div class="lang-row" aria-label="Local Language Voice Prompts">
+          <button type="button" class="lang-chip active" data-lang="en">English Prompt</button>
+          <button type="button" class="lang-chip" data-lang="ta">தமிழ் (Tamil)</button>
+          <button type="button" class="lang-chip" data-lang="hi">हिन्दी (Hindi)</button>
+        </div>
+      </div>
+      <button type="button" class="panic-btn" id="panic-btn">
+        1-TAP PANIC ALERT
+        <span>Notify Trusted Circle &amp; Lock Transfers</span>
+      </button>
+    </section>
+
+    <div id="panic-toast" class="panic-toast" hidden role="status" aria-live="polite"></div>
+
+    <!-- Main Two-Column Grid -->
+    <div class="grid-main">
+      <!-- Left: Offline Rotating Challenge Cards -->
+      <section class="panel" aria-labelledby="totp-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="totp-heading">Offline Rotating Challenge Codes (30s TOTP)</h2>
+            <p class="panel-desc">Cryptographic HMAC-SHA256 family phrases — works with zero internet or AI audio models.</p>
+          </div>
+          <span class="timer-pill" id="totp-timer">30s</span>
+        </div>
+
+        <div id="contacts-list" class="contacts-grid"></div>
+
+        <form id="verify-form" class="verify-box" novalidate>
+          <h3>Verify Incoming Caller</h3>
+          <div class="verify-row">
+            <label for="verify-contact" class="sr-only">Select Contact</label>
+            <select id="verify-contact"></select>
+            <label for="verify-input" class="sr-only">Challenge Phrase or 6-Digit PIN</label>
+            <input type="text" id="verify-input" placeholder="Enter phrase (e.g. SILVER-FALCON-482) or 6-digit PIN" required>
+            <button type="submit" class="btn-primary">Verify Caller</button>
+          </div>
+          <p id="verify-result" class="verify-result" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <!-- Right: Scam Rehearsal & Trusted Circle Log -->
+      <section class="panel" aria-labelledby="rehearsal-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="rehearsal-heading">Scam Rehearsal Trainer</h2>
+            <p class="panel-desc">Practice spotting AI voice clones and urgent transfer scams before a real call happens.</p>
+          </div>
+        </div>
+        <div id="rehearsal-list" class="rehearsal-list"></div>
+
+        <div class="subpanel">
+          <h3>Trusted Circle Alert Log</h3>
+          <ul id="alert-log" class="alert-log">
+            <li class="muted">No panic alerts dispatched in this session.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Hacksphere Cybersecurity Track · Gurucharan V, Dhruv Joshi R, Gokul Karthik S · Easwari Engineering College</p>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

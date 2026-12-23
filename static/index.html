@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>PulseGuard AI — Burnout & Workload Risk Predictor</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">PG</div>
+        <div>
+          <h1>PulseGuard AI</h1>
+          <p class="subtitle">Explainable Burnout &amp; Workload Risk Predictor · Team Atom</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge-live" id="api-status">Model Ready</span>
+        <button type="button" class="btn-secondary" id="reset-btn">Reset Baseline</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Summary KPI Strip -->
+    <section class="kpi-grid" aria-label="Team Risk Summary">
+      <article class="kpi-card">
+        <span class="kpi-label">Team Members Monitored</span>
+        <strong class="kpi-value" id="kpi-total">—</strong>
+        <span class="kpi-sub">Active sprint cohort</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Mean Burnout Risk</span>
+        <strong class="kpi-value" id="kpi-avg">—</strong>
+        <span class="kpi-sub">Logistic probability index</span>
+      </article>
+      <article class="kpi-card kpi-danger">
+        <span class="kpi-label">High-Risk Alerts</span>
+        <strong class="kpi-value" id="kpi-high">—</strong>
+        <span class="kpi-sub">Score &ge; 65% threshold</span>
+      </article>
+      <article class="kpi-card kpi-accent">
+        <span class="kpi-label">Model ROC-AUC</span>
+        <strong class="kpi-value" id="kpi-auc">—</strong>
+        <span class="kpi-sub" id="kpi-acc">Holdout validation</span>
+      </article>
+    </section>
+
+    <!-- Main Interactive Workspace -->
+    <div class="workspace-grid">
+      <!-- Left: What-If Simulator -->
+      <section class="panel" aria-labelledby="sim-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="sim-heading">What-If Workload Simulator</h2>
+            <p class="panel-desc">Adjust telemetry sliders or select a team member to run real-time ML inference.</p>
+          </div>
+          <span class="active-profile-chip" id="active-profile-name">Custom Scenario</span>
+        </div>
+
+        <form id="simulator-form" class="slider-grid" novalidate>
+          <!-- Sliders injected by app.js from /api/model-metrics feature_specs -->
+        </form>
+      </section>
+
+      <!-- Right: Live Prediction & Explainability -->
+      <section class="panel" aria-labelledby="pred-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="pred-heading">Explainable Risk Assessment</h2>
+            <p class="panel-desc">Predicted burnout probability &amp; additive log-odds feature attribution.</p>
+          </div>
+          <span class="tier-pill" id="risk-tier-pill">—</span>
+        </div>
+
+        <div class="score-hero">
+          <div class="score-gauge">
+            <span class="score-number" id="risk-score-value">—%</span>
+            <span class="score-caption">Predicted Burnout Probability</span>
+          </div>
+          <div class="score-bar-wrap">
+            <label for="risk-progress" class="sr-only">Burnout Risk Score</label>
+            <progress id="risk-progress" max="100" value="0">0%</progress>
+            <div class="scale-labels">
+              <span>0% Low</span>
+              <span>35% Moderate</span>
+              <span>65% High</span>
+              <span>100%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="subpanel">
+          <h3>Feature Attribution (Log-Odds Impact)</h3>
+          <div id="attribution-list" class="attribution-list"></div>
+        </div>
+
+        <div class="subpanel">
+          <h3>Recommended Interventions</h3>
+          <ul id="recommendations-list" class="recommendations-list"></ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Grid: Cohort Table + Model Metrics -->
+    <div class="bottom-grid">
+      <section class="panel" aria-labelledby="cohort-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="cohort-heading">Team Cohort Telemetry</h2>
+            <p class="panel-desc">Click any row to load that member's metrics into the What-If Simulator.</p>
+          </div>
+        </div>
+        <div tabindex="0" role="region" aria-labelledby="cohort-table-caption" class="table-wrapper">
+          <table id="cohort-table">
+            <caption id="cohort-table-caption" class="sr-only">Team Cohort Burnout Risk Predictions</caption>
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Role</th>
+                <th>Hrs/Wk</th>
+                <th>Sleep</th>
+                <th>Late Nights</th>
+                <th>Risk Score</th>
+                <th>Tier</th>
+              </tr>
+            </thead>
+            <tbody id="cohort-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="metrics-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="metrics-heading">ML Model Evaluation</h2>
+            <p class="panel-desc" id="model-algo-label">L2-Regularized Logistic Regression</p>
+          </div>
+        </div>
+        <div class="metrics-grid" id="model-metrics-grid"></div>
+        <div class="subpanel">
+          <h3>Global Feature Importance</h3>
+          <div id="global-importance-list" class="importance-list"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Hacksphere Final Project · Team Atom (Gurucharan V, Dhruv Joshi R, Gokul Karthik S) · AI &amp; ML Track</p>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
